@@ -7,6 +7,7 @@ local state = {
     origin_win = nil,
     cwd = nil,
     command = nil,
+    command_history = {},
     run_id = 0,
     output = {},
     code = -1
@@ -319,6 +320,9 @@ function M.run(cmd)
     state.origin_win = vim.api.nvim_get_current_win()
     state.cwd = vim.fn.getcwd()
     state.command = command
+    if not vim.tbl_contains(state.command_history, command) then
+        table.insert(state.command_history, 1, command)
+    end
     state.run_id = state.run_id + 1
     local run_id = state.run_id
 
@@ -403,6 +407,10 @@ function M.openLast()
     append_output(state.output)
     set_buffer_text(state.buf, get_completion_marker(state.code))
     follow_output()
+end
+
+function M.get_history()
+    return state.command_history
 end
 
 return M
